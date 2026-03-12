@@ -1,29 +1,43 @@
-import React, { useEffect, useRef, useState } from 'react';
-import './gallery.css';
+import React, { useEffect, useRef, useState } from "react";
+import "./gallery.css";
 
-export default function Lightbox({ image, onClose, onNext, onPrev, hasNext, hasPrev }) {
+export default function Lightbox({
+  image,
+  onClose,
+  onNext,
+  onPrev,
+  hasNext,
+  hasPrev,
+  onToggleFavorite, // ✅ added to props
+}) {
   const overlayRef = useRef(null);
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
+
+  // ✅ all hooks declared at the top level
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [imgErrored, setImgErrored] = useState(false);
 
   useEffect(() => {
     // focus the close button when opened
     closeRef.current?.focus();
 
     function onKey(e) {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         e.preventDefault();
         onClose();
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === "ArrowRight") {
         e.preventDefault();
         if (hasNext) onNext();
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         if (hasPrev) onPrev();
-      } else if (e.key === 'Tab') {
+      } else if (e.key === "Tab") {
         // basic focus trap: keep focus within the dialog
-        const focusable = dialogRef.current.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        const focusable = dialogRef.current.querySelectorAll(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        );
         if (focusable.length === 0) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -37,8 +51,8 @@ export default function Lightbox({ image, onClose, onNext, onPrev, hasNext, hasP
       }
     }
 
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [onClose, onNext, onPrev, hasNext, hasPrev]);
 
   useEffect(() => {
@@ -46,14 +60,11 @@ export default function Lightbox({ image, onClose, onNext, onPrev, hasNext, hasP
       const fs = !!document.fullscreenElement;
       setIsFullscreen(fs);
     }
-    document.addEventListener('fullscreenchange', onFullChange);
-    return () => document.removeEventListener('fullscreenchange', onFullChange);
+    document.addEventListener("fullscreenchange", onFullChange);
+    return () => document.removeEventListener("fullscreenchange", onFullChange);
   }, []);
 
   if (!image) return null;
-
-  const [imgLoaded, setImgLoaded] = useState(false);
-  const [imgErrored, setImgErrored] = useState(false);
 
   const toggleFullscreen = async () => {
     try {
@@ -65,8 +76,7 @@ export default function Lightbox({ image, onClose, onNext, onPrev, hasNext, hasP
         setIsFullscreen(false);
       }
     } catch (err) {
-      // ignore fullscreen errors
-      console.warn('Fullscreen error', err);
+      console.warn("Fullscreen error", err);
     }
   };
 
@@ -78,7 +88,7 @@ export default function Lightbox({ image, onClose, onNext, onPrev, hasNext, hasP
       role="presentation"
     >
       <div
-        className={`lightbox ${isFullscreen ? 'fullscreen' : ''}`}
+        className={`lightbox ${isFullscreen ? "fullscreen" : ""}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -86,20 +96,54 @@ export default function Lightbox({ image, onClose, onNext, onPrev, hasNext, hasP
         ref={dialogRef}
       >
         <div className="lb-top">
-          <button className="lb-close" onClick={onClose} aria-label="Close" ref={closeRef}>✕</button>
+          <button
+            className="lb-close"
+            onClick={onClose}
+            aria-label="Close"
+            ref={closeRef}
+          >
+            ✕
+          </button>
           <div className="lb-actions">
-            <button onClick={toggleFullscreen} aria-pressed={isFullscreen} title="Toggle fullscreen">
-              {isFullscreen ? 'Exit Full' : 'Full'}
+            <button
+              onClick={toggleFullscreen}
+              aria-pressed={isFullscreen}
+              title="Toggle fullscreen"
+            >
+              {isFullscreen ? "Exit Full" : "Full"}
             </button>
-            <a className="lb-download" href={`${image.url}&dl=1`} target="_blank" rel="noreferrer" title="Open image in new tab">Open</a>
-            <button className={`fav ${image.isFavorite ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); onToggleFavorite?.(image.id); }} aria-pressed={image.isFavorite} aria-label={image.isFavorite ? 'Unfavorite' : 'Favorite'}>★</button>
+            <a
+              className="lb-download"
+              href={`${image.url}&dl=1`}
+              target="_blank"
+              rel="noreferrer"
+              title="Open image in new tab"
+            >
+              Open
+            </a>
+            <button
+              className={`fav ${image.isFavorite ? "on" : ""}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleFavorite?.(image.id);
+              }}
+              aria-pressed={image.isFavorite}
+              aria-label={image.isFavorite ? "Unfavorite" : "Favorite"}
+            >
+              ★
+            </button>
           </div>
         </div>
 
         <div className="lb-media">
           {!imgLoaded && !imgErrored && <div className="thumb-spinner large" />}
           {!imgErrored ? (
-            <img src={image.url} alt={image.name} onLoad={() => setImgLoaded(true)} onError={() => setImgErrored(true)} />
+            <img
+              src={image.url}
+              alt={image.name}
+              onLoad={() => setImgLoaded(true)}
+              onError={() => setImgErrored(true)}
+            />
           ) : (
             <div className="lb-placeholder">Image not available</div>
           )}
@@ -108,15 +152,21 @@ export default function Lightbox({ image, onClose, onNext, onPrev, hasNext, hasP
         <div className="lb-info">
           <h2>{image.name}</h2>
           <div className="lb-meta">
-            <div>{image.sizeFormatted} • {image.width}×{image.height}</div>
+            <div>
+              {image.sizeFormatted} • {image.width}×{image.height}
+            </div>
             <div>{new Date(image.date).toLocaleString()}</div>
-            <div>Tags: {image.tags.join(', ')}</div>
+            <div>Tags: {image.tags.join(", ")}</div>
           </div>
         </div>
 
         <div className="lb-nav">
-          <button onClick={onPrev} disabled={!hasPrev} aria-label="Previous">◀</button>
-          <button onClick={onNext} disabled={!hasNext} aria-label="Next">▶</button>
+          <button onClick={onPrev} disabled={!hasPrev} aria-label="Previous">
+            ◀
+          </button>
+          <button onClick={onNext} disabled={!hasNext} aria-label="Next">
+            ▶
+          </button>
         </div>
       </div>
     </div>
